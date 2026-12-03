@@ -1,0 +1,17 @@
+node_modules
+dist
+*.log
+*.local
+.env
+.env.*
+!.env.sample
+
+# PocketBase: binary, live data and the generated build
+pocketbase.exe
+pb_data
+pb_public
+backups
+
+.vscode/*
+!.vscode/extensions.json
+.idea
