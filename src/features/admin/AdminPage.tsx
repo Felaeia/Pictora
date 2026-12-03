@@ -1,4 +1,6 @@
 import { useHashNavigation } from '../../hooks/useHashNavigation'
+import { useStudioSettings } from '../../hooks/useStudioSettings'
+import { RegisterPage } from '../registration/RegisterPage'
 import { CatalogTab } from './components/CatalogTab'
 import { OverviewTab } from './components/OverviewTab'
 import { StaffTab } from './components/StaffTab'
@@ -6,6 +8,7 @@ import { StudioTab } from './components/StudioTab'
 
 const TABS = [
   { key: 'overview', label: 'Reports' },
+  { key: 'register', label: 'Register a client' },
   { key: 'catalog', label: 'Packages and catalog' },
   { key: 'staff', label: 'Staff' },
   { key: 'studio', label: 'Studio and QR' },
@@ -14,6 +17,7 @@ const TABS = [
 /** `sub` is the hash after #/admin/, e.g. "catalog" or "catalog/add-ons". */
 export default function AdminPage({ sub }: { sub: string }) {
   const { navigate } = useHashNavigation()
+  const { studioName } = useStudioSettings()
   const [tab = 'overview', kind = ''] = sub.split('/')
   const current = TABS.some((t) => t.key === tab) ? tab : 'overview'
 
@@ -34,6 +38,7 @@ export default function AdminPage({ sub }: { sub: string }) {
       </nav>
       <div className="mt-6">
         {current === 'overview' && <OverviewTab />}
+        {current === 'register' && <RegisterPage embedded studioName={studioName} />}
         {current === 'catalog' && <CatalogTab kind={kind} onKind={(k) => navigate('admin', `catalog/${k}`)} />}
         {current === 'staff' && <StaffTab />}
         {current === 'studio' && <StudioTab />}

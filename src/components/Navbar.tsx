@@ -48,8 +48,6 @@ export function Navbar({ page, studioName, navigate }: Props) {
                 <LogOut className="size-5" />
               </button>
             </>
-          ) : page !== 'login' ? (
-            <a href="#/login" className="btn btn-sm">Staff sign in</a>
           ) : null}
         </div>
       </div>

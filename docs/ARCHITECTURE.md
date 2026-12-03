@@ -41,10 +41,10 @@ Pictora/
 │  ├─ App.tsx                     Hash routing: public register page + role-gated staff pages (lazy-loaded)
 │  ├─ index.css                   Tailwind v4 theme tokens, one bundled font, component classes (.btn, .input, .panel), print rules
 │  ├─ features/                   One folder per station (the core of the UI)
-│  │  ├─ registration/            RegisterPage, useRegistrationForm (form state + catalog loading)
+│  │  ├─ registration/            RegisterPage (public page, and embedded in Admin), useRegistrationForm (form state + catalog loading)
 │  │  ├─ cashier/                 CashierPage, PaymentModal, ClientDetailsModal
 │  │  ├─ photographer/            PhotographerPage (call next, on set, done today)
-│  │  ├─ admin/                   AdminPage tabs: reports, catalog (RecordManager), staff, studio settings; QrPage
+│  │  ├─ admin/                   AdminPage tabs: reports, register a client (the registration form, embedded), catalog (RecordManager), staff, studio settings; QrPage
 │  │  ├─ receipts/                ReceiptSheet (client + studio copy), PrintReceiptModal
 │  │  └─ auth/                    LoginPage, RoleLoginGate
 │  ├─ components/                 Shared UI with no business logic
@@ -146,6 +146,7 @@ Rules:
 6. **Photographer calls next** and marks the shoot done.
 7. **Claiming:** The `claim` action in `cashier.pb.js` checks the balance. The cashier takes the final payment if needed, then marks it claimed.
 8. **Admin** configures the catalog and staff, and reads daily transactions, unpaid balances and photo status.
+   An admin can also register a client from Admin, Register a client (the same form, for counter or manual entry when a client cannot use the QR code).
 
 ## 6. Cross-cutting rules
 

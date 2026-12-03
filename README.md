@@ -26,6 +26,7 @@ First run creates `admin`, `cashier` and `photographer` with the password `picto
 | Photo queue | `/#/photographer` | photographer, admin |
 | QR codes | `/#/qr` | cashier, admin |
 | Admin | `/#/admin` | admin |
+| Register a client (staff-assisted) | `/#/admin/register` | admin |
 | PocketBase dashboard | `/_/` | superuser |
 
 ## Develop

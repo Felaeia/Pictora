@@ -48,9 +48,9 @@ echo ========================================================
 echo   Pictora Server
 echo ========================================================
 echo.
-echo   Clients and staff, one address:
-echo     http://%IP%:%PORT%
-echo   On this PC:        http://localhost:%PORT%
+echo   Clients (registration):  http://%IP%:%PORT%
+echo   Staff login:             http://%IP%:%PORT%/#/login
+echo   On this PC:              http://localhost:%PORT%/#/login
 echo   Admin dashboard:   http://%IP%:%PORT%/_/   (PocketBase superuser)
 echo.
 echo   Put  http://%IP%:%PORT%  in the app under

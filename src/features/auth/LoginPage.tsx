@@ -2,12 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { LogIn } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { errorMessage } from '../../db/pocketbase'
-import type { Page } from '../../hooks/useHashNavigation'
-import type { Role } from '../../types'
+import { HOME_PAGE } from '../../constants/access'
 
-const HOME: Record<Role, Page> = { admin: 'admin', cashier: 'cashier', photographer: 'photographer' }
-
-export function LoginPage({ navigate }: { navigate: (p: Page) => void }) {
+export function LoginPage() {
   const { login } = useAuth()
   const [identity, setIdentity] = useState('')
   const [password, setPassword] = useState('')
@@ -20,7 +17,7 @@ export function LoginPage({ navigate }: { navigate: (p: Page) => void }) {
     setError('')
     try {
       const staff = await login(identity, password)
-      navigate(HOME[staff.role])
+      window.location.replace(`#/${HOME_PAGE[staff.role]}`)
     } catch (err) {
       setError(/failed to authenticate/i.test(errorMessage(err)) ? 'Wrong username or password.' : errorMessage(err))
       setBusy(false)

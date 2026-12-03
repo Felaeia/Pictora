@@ -8,3 +8,6 @@ export const ACCESS: Record<Exclude<Page, 'register' | 'login'>, Role[]> = {
   admin: ['admin'],
   qr: ['cashier', 'admin'],
 }
+
+/** Where each role lands after signing in, and where a signed-in user is sent instead of the login page. */
+export const HOME_PAGE: Record<Role, Page> = { admin: 'admin', cashier: 'cashier', photographer: 'photographer' }

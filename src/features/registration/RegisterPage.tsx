@@ -15,11 +15,60 @@ function loadSaved(): Saved | null {
   try { return JSON.parse(sessionStorage.getItem(SAVED_KEY) ?? 'null') } catch { return null }
 }
 
-export function RegisterPage({ studioName }: { studioName: string }) {
+interface Props {
+  studioName: string
+  /** Inside the staff app (Admin): no page chrome, staff wording, nothing kept in the browser. */
+  embedded?: boolean
+}
+
+export function RegisterPage({ studioName, embedded = false }: Props) {
+  const [done, setDone] = useState<Saved | null>(() => (embedded ? null : loadSaved()))
+  const [round, setRound] = useState(0)
+
+  if (done) {
+    const Shell = embedded ? 'div' : 'main'
+    const Heading = embedded ? 'h2' : 'h1'
+    const another = () => { sessionStorage.removeItem(SAVED_KEY); setDone(null); setRound((n) => n + 1) }
+    const pay = done.minDown > 0 ? `at least ${formatPeso(done.minDown)}` : 'the downpayment'
+    return (
+      <Shell className={embedded ? 'max-w-xl' : 'mx-auto w-full max-w-xl px-4 py-8 sm:py-12'}>
+        <p className="flex items-center gap-2 font-semibold text-ok">
+          <CircleCheck className="size-5" /> {embedded ? `${done.first_name} is registered` : `You are registered, ${done.first_name}`}
+        </p>
+        <Heading className="mt-3 text-xl">{embedded ? 'Send the client to the cashier' : 'Show this screen to the cashier'}</Heading>
+        <div className="panel mt-5 p-6 text-center">
+          <p className="hint">{embedded ? 'Queue number' : 'Your queue number'}</p>
+          <p className="text-display font-extrabold tracking-tight">{done.queue_number}</p>
+          <p className="mt-4 hint">Pictorial ID</p>
+          <p className="text-lg font-bold tracking-wide">{done.pictorial_id}</p>
+        </div>
+        {embedded ? (
+          <ol className="mt-6 list-decimal space-y-2 pl-5">
+            <li>Give the client their Pictorial ID and queue number.</li>
+            <li>Take the first payment on the <a className="font-semibold underline" href="#/cashier">Cashier page</a>: {pay} of the {formatPeso(done.total)} total. The client joins the photo queue once paid.</li>
+          </ol>
+        ) : (
+          <ol className="mt-6 list-decimal space-y-2 pl-5">
+            <li>Go to the cashier counter and give your Pictorial ID.</li>
+            <li>Pay {pay} of your {formatPeso(done.total)} total. Your registration is confirmed once you pay.</li>
+            <li>Wait for your queue number to be called by the photographer.</li>
+            <li>Pay any balance before you claim your photos.</li>
+          </ol>
+        )}
+        <button type="button" className="btn mt-8" onClick={another}>{embedded ? 'Register another client' : 'Register someone else'}</button>
+      </Shell>
+    )
+  }
+
+  // `round` remounts the form, so every new client starts with empty fields.
+  return <RegistrationForm key={round} studioName={studioName} embedded={embedded} onDone={setDone} />
+}
+
+function RegistrationForm({ studioName, embedded, onDone }: { studioName: string; embedded: boolean; onDone: (saved: Saved) => void }) {
   const { catalog, error: catalogError } = useCatalog()
   const form = useRegistrationForm(catalog)
-  const [done, setDone] = useState<Saved | null>(loadSaved)
   const { values: v, set } = form
+  const Shell = embedded ? 'div' : 'main'
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -27,41 +76,26 @@ export function RegisterPage({ studioName }: { studioName: string }) {
     const reg = await form.submit()
     if (!reg) return
     const saved: Saved = { pictorial_id: reg.pictorial_id, queue_number: reg.queue_number, first_name: reg.first_name, last_name: reg.last_name, total: reg.total, minDown }
-    sessionStorage.setItem(SAVED_KEY, JSON.stringify(saved))
-    setDone(saved)
+    if (!embedded) sessionStorage.setItem(SAVED_KEY, JSON.stringify(saved))
+    onDone(saved)
     window.scrollTo({ top: 0 })
   }
 
-  if (done) {
-    return (
-      <main className="mx-auto w-full max-w-xl px-4 py-8 sm:py-12">
-        <p className="flex items-center gap-2 font-semibold text-ok"><CircleCheck className="size-5" /> You are registered, {done.first_name}</p>
-        <h1 className="mt-3 text-xl">Show this screen to the cashier</h1>
-        <div className="panel mt-5 p-6 text-center">
-          <p className="hint">Your queue number</p>
-          <p className="text-display font-extrabold tracking-tight">{done.queue_number}</p>
-          <p className="mt-4 hint">Pictorial ID</p>
-          <p className="text-lg font-bold tracking-wide">{done.pictorial_id}</p>
-        </div>
-        <ol className="mt-6 list-decimal space-y-2 pl-5">
-          <li>Go to the cashier counter and give your Pictorial ID.</li>
-          <li>Pay {done.minDown > 0 ? `at least ${formatPeso(done.minDown)}` : 'your downpayment'} of your {formatPeso(done.total)} total. Your registration is confirmed once you pay.</li>
-          <li>Wait for your queue number to be called by the photographer.</li>
-          <li>Pay any balance before you claim your photos.</li>
-        </ol>
-        <button type="button" className="btn mt-8" onClick={() => { sessionStorage.removeItem(SAVED_KEY); window.location.reload() }}>
-          Register someone else
-        </button>
-      </main>
-    )
-  }
-
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 pb-40 pt-8 sm:pt-12">
-      <h1 className="text-display font-extrabold">Register for your pictorial</h1>
-      <p className="mt-3 max-w-[48ch] text-muted">
-        Enter your details, choose a package and sign. The cashier confirms your payment at {studioName}, then you join the photo queue.
-      </p>
+    <Shell className={embedded ? 'max-w-2xl' : 'mx-auto w-full max-w-2xl px-4 pb-40 pt-8 sm:pt-12'}>
+      {embedded ? (
+        <>
+          <h2 className="text-lg">Register a client</h2>
+          <p className="mt-1 max-w-[56ch] text-muted">Fill this in with the client, for example at the counter. They sign on this screen, then pay at the cashier.</p>
+        </>
+      ) : (
+        <>
+          <h1 className="text-display font-extrabold">Register for your pictorial</h1>
+          <p className="mt-3 max-w-[48ch] text-muted">
+            Enter your details, choose a package and sign. The cashier confirms your payment at {studioName}, then you join the photo queue.
+          </p>
+        </>
+      )}
 
       {catalogError && <p role="alert" className="mt-6 rounded-lg bg-bad-wash px-3 py-2 font-medium text-bad">{catalogError}</p>}
       {!catalog && !catalogError && <p className="mt-8 text-muted">Loading packages…</p>}
@@ -155,8 +189,8 @@ export function RegisterPage({ studioName }: { studioName: string }) {
             </div>
           </section>
 
-          <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-panel/95 backdrop-blur">
-            <div className="mx-auto flex max-w-2xl items-center gap-4 px-4 py-3">
+          <div className={`z-20 border-t border-line bg-panel/95 backdrop-blur ${embedded ? 'sticky bottom-0' : 'fixed inset-x-0 bottom-0'}`}>
+            <div className={`flex items-center gap-4 py-3 ${embedded ? '' : 'mx-auto max-w-2xl px-4'}`}>
               <div className="min-w-0 flex-1">
                 <p className="hint">Total</p>
                 <p className="text-lg font-bold leading-tight">{formatPeso(form.total)}</p>
@@ -165,12 +199,12 @@ export function RegisterPage({ studioName }: { studioName: string }) {
                 <Send className="size-5" /> {form.busy ? 'Submitting…' : 'Submit registration'}
               </button>
             </div>
-            <p aria-live="polite" className="mx-auto max-w-2xl px-4 pb-3 hint">
+            <p aria-live="polite" className={`pb-3 hint ${embedded ? '' : 'mx-auto max-w-2xl px-4'}`}>
               {form.error ? <span className="font-semibold text-bad">{form.error}</span> : form.missing.length ? `Still needed: ${form.missing.join(', ')}.` : 'Ready to submit.'}
             </p>
           </div>
         </form>
       )}
-    </main>
+    </Shell>
   )
 }
